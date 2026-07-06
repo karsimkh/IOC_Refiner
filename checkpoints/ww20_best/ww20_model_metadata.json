@@ -1,0 +1,30 @@
+{
+  "feature_cols": [
+    "PRE_CCD",
+    "DBB_PRE_CCD",
+    "DBB_GateCount",
+    "DBB_GateCount_ratio",
+    "DBB_slack",
+    "DBB_slack_ratio",
+    "Data_arrival",
+    "Data_required",
+    "DBB_Bad_RC",
+    "DBB_AC_cell",
+    "POST_CCD",
+    "DBB_POST_CCD",
+    "Clock_Cycle",
+    "Slack"
+  ],
+  "target_col": "target",
+  "dataset_rows": 4569,
+  "models": {
+    "mlp": "mlp_model.pth",
+    "decision_tree": "decision_tree_bagged.joblib",
+    "xgboost": "xgboost_model.joblib",
+    "ridge": "ridge_model.joblib"
+  },
+  "preprocessing": {
+    "x_scaler": "x_scaler.joblib",
+    "y_scaler": "y_scaler.joblib"
+  }
+}

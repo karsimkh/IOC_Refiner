@@ -108,13 +108,15 @@ Rows with missing or non-numeric values in the required columns are automaticall
 
 ```
 IOC_Refiner/
-├── scripts/run_inference.py     # The command you run
-├── checkpoints/                 # Pre-trained model (do not modify)
-│   ├── latest_checkpoint.json   # Points to the active model
-│   └── ww20_best/               # Model files
-├── data/samples/                # Example input CSVs
-├── notebooks/                   # (Optional) Jupyter notebook — for ML users only
-├── requirements.txt             # Python packages needed
+├── scripts/run_inference.py                       # The command you run
+├── checkpoints/                                   # Pre-trained model (do not modify)
+│   ├── latest_checkpoint.json                     # Points to the active model
+│   └── ww20_best/                                 # Model files
+├── data/samples/                                  # Example input CSVs
+├── notebooks/
+│   ├── ml_regression_train.ipynb                  # Training workflow (for ML users)
+│   └── PID_execute_with_relaxation.ipynb          # Reference-only PID optimization loop
+├── requirements.txt                               # Python packages needed
 └── README.md
 ```
 
@@ -141,3 +143,22 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 - The notebook [notebooks/ml_regression_train.ipynb](notebooks/ml_regression_train.ipynb) shows the full training workflow.
 - The active model is selected by [checkpoints/latest_checkpoint.json](checkpoints/latest_checkpoint.json). To swap models, edit that manifest to point at a different subfolder in `checkpoints/`.
 - `python scripts/run_inference.py --help` lists all options (e.g. `--signal-col` to rename the ID column, `--checkpoints` to point at a different checkpoints root).
+
+---
+
+## PID optimization reference (read-only)
+
+The notebook [notebooks/PID_execute_with_relaxation.ipynb](notebooks/PID_execute_with_relaxation.ipynb) is included **as a reference implementation only** — it shows how the MLP's predicted IO constraints can be iteratively refined with a vectorised PID controller (with dead-band and constraint relaxation for over-meeting IOs).
+
+**Important — this notebook is not runnable out of the box:**
+
+- The optimization loop is driven by real timing slack from an **FCT (Full-Chip Timing) run**, which is part of an internal, confidential design flow that cannot be shared publicly.
+- You must run your own FCT flow to produce the per-IO slack values (`New_Slack`) and feed them back into the state CSV between iterations.
+- Everything else in the notebook — the PID controller, dead-band logic, relaxation rule, state file format — is fully documented and free to adapt to your own timing-closure flow.
+
+Typical usage pattern:
+
+1. Run `scripts/run_inference.py` to get the initial per-IO constraint prediction.
+2. Apply those constraints in your own FCT/STA flow and export the resulting slack per IO.
+3. Feed the slack back into the PID notebook to compute the next iteration's constraints.
+4. Repeat until convergence (WNS within dead-band, or failing-IO count stops improving).

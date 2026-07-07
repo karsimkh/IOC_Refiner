@@ -1,6 +1,6 @@
 # IOC Refiner — IO Constraint Predictor
 
-A ready-to-use tool that predicts **IO constraints** from a CSV of signal features. You do **not** need any machine-learning knowledge to use it — just install, point it at your input CSV, and read the results.
+A ready-to-use tool that predicts **IO constraints** from a CSV of signal features. Prepare your own CSV following the provided sample, point the tool at it, and read the results — no machine-learning knowledge required.
 
 ---
 

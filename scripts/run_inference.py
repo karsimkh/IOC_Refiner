@@ -49,7 +49,7 @@ class MLPRegressor(nn.Module):
 
 def resolve_best_checkpoint(checkpoints_root: Path) -> Dict[str, str]:
     manifest_path = checkpoints_root / "latest_checkpoint.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
     run_dir = checkpoints_root / manifest["best_run_tag"]
     files = manifest["files"]
 
@@ -65,7 +65,7 @@ def resolve_best_checkpoint(checkpoints_root: Path) -> Dict[str, str]:
 def load_bundle(checkpoints_root: Path) -> Tuple[nn.Module, object, object, List[str]]:
     paths = resolve_best_checkpoint(checkpoints_root)
 
-    meta = json.loads(Path(paths["metadata"]).read_text(encoding="utf-8"))
+    meta = json.loads(Path(paths["metadata"]).read_text(encoding="utf-8-sig"))
     feature_cols = meta["feature_cols"]
     x_scaler = joblib.load(paths["x_scaler"])
     y_scaler = joblib.load(paths["y_scaler"])
